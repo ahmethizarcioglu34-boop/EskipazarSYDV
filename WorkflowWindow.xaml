@@ -1,0 +1,126 @@
+<Window x:Class="EskipazarWpfStarter.WorkflowWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Eskipazar SYDV • Havale, Paraf ve Onay Yönetimi"
+        Height="820" Width="1380" MinHeight="680" MinWidth="1080"
+        WindowStartupLocation="CenterOwner" Background="#F1F5F9">
+  <Window.Resources>
+    <Style TargetType="Button" x:Key="PrimaryButton">
+      <Setter Property="Background" Value="#1D4ED8"/><Setter Property="Foreground" Value="White"/>
+      <Setter Property="BorderThickness" Value="0"/><Setter Property="Padding" Value="12,8"/>
+      <Setter Property="Margin" Value="0,0,7,0"/><Setter Property="Cursor" Value="Hand"/>
+    </Style>
+    <Style TargetType="Button" x:Key="SecondaryButton">
+      <Setter Property="Background" Value="#E2E8F0"/><Setter Property="Foreground" Value="#0F172A"/>
+      <Setter Property="BorderThickness" Value="0"/><Setter Property="Padding" Value="10,7"/>
+      <Setter Property="Margin" Value="0,0,7,0"/><Setter Property="Cursor" Value="Hand"/>
+    </Style>
+    <Style TargetType="TextBox" x:Key="FieldBox">
+      <Setter Property="Padding" Value="8,6"/><Setter Property="BorderBrush" Value="#CBD5E1"/>
+      <Setter Property="BorderThickness" Value="1"/><Setter Property="FontSize" Value="13"/>
+    </Style>
+    <Style TargetType="TextBlock" x:Key="FieldLabel">
+      <Setter Property="Foreground" Value="#475569"/><Setter Property="FontSize" Value="12"/>
+      <Setter Property="FontWeight" Value="SemiBold"/><Setter Property="Margin" Value="0,8,0,4"/>
+    </Style>
+  </Window.Resources>
+  <Grid Margin="22">
+    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+    <Border Grid.Row="0" Background="#0F3B75" CornerRadius="12" Padding="18" Margin="0,0,0,14">
+      <Grid>
+        <StackPanel>
+          <TextBlock Text="ESKİPAZAR SYDV" Foreground="White" FontSize="12" FontWeight="Bold"/>
+          <TextBlock Text="Havale, Paraf ve Onay Yönetimi" Foreground="White" FontSize="24" FontWeight="Bold" Margin="0,4,0,0"/>
+          <TextBlock Text="Evrakın işlem aşamalarını, sorumlu personeli ve karar geçmişini takip edin." Foreground="#DBEAFE" FontSize="12" Margin="0,4,0,0"/>
+        </StackPanel>
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+          <Border Background="#1E40AF" CornerRadius="8" Padding="12,8" Margin="4">
+            <StackPanel><TextBlock Text="BEKLEYEN İŞLEM" Foreground="#BFDBFE" FontSize="10"/><TextBlock x:Name="PendingCountText" Text="0" Foreground="White" FontSize="20" FontWeight="Bold"/></StackPanel>
+          </Border>
+          <Border Background="#1E40AF" CornerRadius="8" Padding="12,8" Margin="4">
+            <StackPanel><TextBlock Text="GÖNDERİLDİ" Foreground="#BFDBFE" FontSize="10"/><TextBlock x:Name="SentCountText" Text="0" Foreground="White" FontSize="20" FontWeight="Bold"/></StackPanel>
+          </Border>
+        </StackPanel>
+      </Grid>
+    </Border>
+
+    <Grid Grid.Row="1">
+      <Grid.ColumnDefinitions><ColumnDefinition Width="1.12*"/><ColumnDefinition Width="14"/><ColumnDefinition Width="0.98*"/></Grid.ColumnDefinitions>
+      <Border Grid.Column="0" Background="White" CornerRadius="12" Padding="15">
+        <DockPanel>
+          <StackPanel DockPanel.Dock="Top">
+            <TextBlock Text="İşlem Bekleyen ve Takip Edilen Evraklar" FontSize="17" FontWeight="SemiBold" Foreground="#0F172A"/>
+            <Grid Margin="0,12,0,8">
+              <Grid.ColumnDefinitions><ColumnDefinition Width="150"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+              <ComboBox x:Name="DirectionCombo" SelectionChanged="DirectionCombo_SelectionChanged" Padding="7" Margin="0,0,7,0">
+                <ComboBoxItem Content="Gelen Evrak"/>
+                <ComboBoxItem Content="Giden Evrak"/>
+              </ComboBox>
+              <TextBox x:Name="SearchBox" Grid.Column="1" Style="{StaticResource FieldBox}" ToolTip="Evrak numarası, konu, kurum veya durum ara" TextChanged="SearchBox_TextChanged"/>
+              <Button Grid.Column="2" Content="Yenile" Style="{StaticResource SecondaryButton}" Click="Refresh_Click" Margin="7,0,0,0"/>
+            </Grid>
+          </StackPanel>
+          <DataGrid x:Name="DocumentsGrid" AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False"
+                    SelectionMode="Single" SelectionChanged="DocumentsGrid_SelectionChanged"
+                    HeadersVisibility="Column" GridLinesVisibility="Horizontal" BorderThickness="0"
+                    RowHeight="42" FontSize="12" Background="White">
+            <DataGrid.Columns>
+              <DataGridTextColumn Header="Tür" Binding="{Binding DirectionText}" Width="62"/>
+              <DataGridTextColumn Header="Kayıt No" Binding="{Binding RegistrationNumber}" Width="125"/>
+              <DataGridTextColumn Header="Konu" Binding="{Binding Subject}" Width="*"/>
+              <DataGridTextColumn Header="Durum" Binding="{Binding Status}" Width="128"/>
+            </DataGrid.Columns>
+          </DataGrid>
+          <TextBlock x:Name="CountText" DockPanel.Dock="Bottom" Foreground="#64748B" Margin="0,9,0,0"/>
+        </DockPanel>
+      </Border>
+
+      <Border Grid.Column="2" Background="White" CornerRadius="12" Padding="17">
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+          <StackPanel>
+            <TextBlock Text="Seçili Evrak" FontSize="17" FontWeight="SemiBold" Foreground="#0F172A"/>
+            <Border Background="#EFF6FF" CornerRadius="8" Padding="11" Margin="0,10,0,2">
+              <StackPanel>
+                <TextBlock x:Name="SelectedNumberText" Text="Henüz evrak seçilmedi" Foreground="#1D4ED8" FontWeight="Bold" FontSize="14"/>
+                <TextBlock x:Name="SelectedSubjectText" Text="Soldaki listeden bir evrak seçin." Foreground="#334155" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                <TextBlock x:Name="SelectedStatusText" Text="Durum: —" Foreground="#475569" FontSize="12" Margin="0,5,0,0"/>
+              </StackPanel>
+            </Border>
+
+            <TextBlock Text="Yapılacak işlem" Style="{StaticResource FieldLabel}"/>
+            <ComboBox x:Name="ActionCombo" Padding="7"/>
+            <TextBlock Text="Yönlendirilecek / sorumlu personel" Style="{StaticResource FieldLabel}"/>
+            <ComboBox x:Name="PersonnelCombo" DisplayMemberPath="Name" Padding="7"/>
+            <TextBlock Text="İşlem son tarihi (isteğe bağlı)" Style="{StaticResource FieldLabel}"/>
+            <DatePicker x:Name="DueDatePicker" Padding="6"/>
+            <TextBlock Text="İşlem açıklaması / iade gerekçesi" Style="{StaticResource FieldLabel}"/>
+            <TextBox x:Name="NotesBox" Style="{StaticResource FieldBox}" Height="76" AcceptsReturn="True" TextWrapping="Wrap" VerticalContentAlignment="Top" VerticalScrollBarVisibility="Auto"/>
+            <TextBlock Text="İşlemi kaydeden (Windows hesabı)" Style="{StaticResource FieldLabel}"/>
+            <TextBox x:Name="ActorBox" Style="{StaticResource FieldBox}" IsReadOnly="True"/>
+            <WrapPanel Margin="0,12,0,5">
+              <Button Content="İşlemi Kaydet" Style="{StaticResource PrimaryButton}" Click="ApplyAction_Click"/>
+              <Button Content="Geçmişi Yenile" Style="{StaticResource SecondaryButton}" Click="RefreshHistory_Click"/>
+            </WrapPanel>
+            <TextBlock x:Name="StatusMessage" Foreground="#475569" FontSize="11" TextWrapping="Wrap" Margin="0,5,0,8"/>
+            <TextBlock Text="İşlem Geçmişi" FontSize="15" FontWeight="SemiBold" Foreground="#0F172A" Margin="0,12,0,6"/>
+            <DataGrid x:Name="HistoryGrid" AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False"
+                      HeadersVisibility="Column" GridLinesVisibility="Horizontal" BorderThickness="0"
+                      RowHeight="38" Height="190" FontSize="11">
+              <DataGrid.Columns>
+                <DataGridTextColumn Header="Tarih" Binding="{Binding ActionDate, StringFormat={}{0:dd.MM.yyyy HH:mm}}" Width="112"/>
+                <DataGridTextColumn Header="İşlem" Binding="{Binding ActionType}" Width="105"/>
+                <DataGridTextColumn Header="Durum" Binding="{Binding StatusChangeText}" Width="*"/>
+                <DataGridTextColumn Header="Yönlendirilen" Binding="{Binding TargetPersonnelSnapshot}" Width="105"/>
+                <DataGridTextColumn Header="İşlemi Yapan" Binding="{Binding Actor}" Width="95"/>
+                <DataGridTextColumn Header="Son Tarih" Binding="{Binding DueDate, StringFormat={}{0:dd.MM.yyyy}}" Width="82"/>
+                <DataGridTextColumn Header="Açıklama" Binding="{Binding Notes}" Width="150"/>
+              </DataGrid.Columns>
+            </DataGrid>
+            <TextBlock Text="Not: Bu ekran kurum içi iş akışı kaydıdır; elektronik imza veya EBYS onayı yerine geçmez. Kullanıcı doğrulama ve rol bazlı yetkilendirme ayrıca tamamlanmalıdır." Foreground="#92400E" Background="#FFFBEB" Padding="9" TextWrapping="Wrap" FontSize="11" Margin="0,10,0,0"/>
+          </StackPanel>
+        </ScrollViewer>
+      </Border>
+    </Grid>
+    <TextBlock Grid.Row="2" Text="İşlem geçmişi veritabanına eklenir. Bu yerel sürümde kayıt yapan alanı Windows kullanıcı adını kullanır; tek başına kimlik doğrulaması sağlamaz." Foreground="#64748B" FontSize="10" TextWrapping="Wrap" Margin="2,10,2,0"/>
+  </Grid>
+</Window>

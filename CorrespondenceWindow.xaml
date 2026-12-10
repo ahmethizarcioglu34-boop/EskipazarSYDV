@@ -1,0 +1,233 @@
+<Window x:Class="EskipazarWpfStarter.CorrespondenceWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Eskipazar SYDV • Gelen ve Giden Evrak" Height="860" Width="1450"
+        MinHeight="720" MinWidth="1120" WindowStartupLocation="CenterOwner"
+        Background="#F1F5F9">
+  <Window.Resources>
+    <Style TargetType="TextBlock" x:Key="FieldLabel">
+      <Setter Property="Foreground" Value="#475569"/>
+      <Setter Property="FontSize" Value="12"/>
+      <Setter Property="Margin" Value="0,8,0,3"/>
+    </Style>
+    <Style TargetType="TextBox" x:Key="FieldTextBox">
+      <Setter Property="Padding" Value="8,6"/>
+      <Setter Property="BorderBrush" Value="#CBD5E1"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="FontSize" Value="13"/>
+      <Setter Property="VerticalContentAlignment" Value="Center"/>
+    </Style>
+    <Style TargetType="ComboBox" x:Key="FieldComboBox">
+      <Setter Property="Padding" Value="6"/>
+      <Setter Property="BorderBrush" Value="#CBD5E1"/>
+      <Setter Property="FontSize" Value="13"/>
+      <Setter Property="MinHeight" Value="32"/>
+    </Style>
+    <Style TargetType="Button" x:Key="PrimaryButton">
+      <Setter Property="Background" Value="#1D4ED8"/>
+      <Setter Property="Foreground" Value="White"/>
+      <Setter Property="BorderThickness" Value="0"/>
+      <Setter Property="Padding" Value="12,8"/>
+      <Setter Property="Margin" Value="0,0,6,0"/>
+      <Setter Property="Cursor" Value="Hand"/>
+    </Style>
+    <Style TargetType="Button" x:Key="SecondaryButton">
+      <Setter Property="Background" Value="#E2E8F0"/>
+      <Setter Property="Foreground" Value="#0F172A"/>
+      <Setter Property="BorderThickness" Value="0"/>
+      <Setter Property="Padding" Value="10,7"/>
+      <Setter Property="Margin" Value="0,0,6,0"/>
+      <Setter Property="Cursor" Value="Hand"/>
+    </Style>
+  </Window.Resources>
+  <Grid Margin="22">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto"/>
+      <RowDefinition Height="*"/>
+      <RowDefinition Height="Auto"/>
+    </Grid.RowDefinitions>
+    <Border Grid.Row="0" Background="#0F3B75" CornerRadius="12" Padding="18" Margin="0,0,0,14">
+      <Grid>
+        <StackPanel>
+          <TextBlock Text="ESKİPAZAR SYDV" Foreground="White" FontSize="12" FontWeight="Bold"/>
+          <TextBlock Text="Gelen ve Giden Evrak Yönetimi" Foreground="White" FontSize="23" FontWeight="Bold" Margin="0,4,0,0"/>
+          <TextBlock Text="Kayıt, kurum bağlantısı, havale, cevap yazısı ve gönderim takibi" Foreground="#DBEAFE" FontSize="12" Margin="0,4,0,0"/>
+        </StackPanel>
+        <StackPanel HorizontalAlignment="Right" VerticalAlignment="Center" Orientation="Horizontal">
+          <Border Background="#1E40AF" CornerRadius="8" Padding="12,8" Margin="4">
+            <StackPanel><TextBlock Text="GELEN EVRAK" Foreground="#BFDBFE" FontSize="10"/><TextBlock x:Name="IncomingCountText" Text="0 kayıt" Foreground="White" FontWeight="Bold"/></StackPanel>
+          </Border>
+          <Border Background="#1E40AF" CornerRadius="8" Padding="12,8" Margin="4">
+            <StackPanel><TextBlock Text="GİDEN EVRAK" Foreground="#BFDBFE" FontSize="10"/><TextBlock x:Name="OutgoingCountText" Text="0 kayıt" Foreground="White" FontWeight="Bold"/></StackPanel>
+          </Border>
+        </StackPanel>
+      </Grid>
+    </Border>
+
+    <TabControl x:Name="CorrespondenceTabs" Grid.Row="1" Background="Transparent" BorderThickness="0">
+      <TabItem Header="Gelen Evrak">
+        <Grid Margin="8,12,8,8">
+          <Grid.ColumnDefinitions><ColumnDefinition Width="1.05*"/><ColumnDefinition Width="14"/><ColumnDefinition Width="1.1*"/></Grid.ColumnDefinitions>
+          <Border Grid.Column="0" Background="White" CornerRadius="10" Padding="14">
+            <DockPanel>
+              <StackPanel DockPanel.Dock="Top">
+                <TextBlock Text="Gelen Evrak Kayıtları" FontSize="17" FontWeight="SemiBold" Foreground="#0F172A"/>
+                <TextBox x:Name="IncomingSearchBox" Style="{StaticResource FieldTextBox}" Margin="0,10,0,8" ToolTip="Kayıt no, gönderen kurum, dış sayı veya konu ara" TextChanged="IncomingSearch_TextChanged"/>
+                <WrapPanel Margin="0,0,0,10">
+                  <Button Content="＋ Yeni Gelen Evrak" Style="{StaticResource PrimaryButton}" Click="NewIncoming_Click"/>
+                  <Button Content="Cevap Yazısı Oluştur →" Style="{StaticResource SecondaryButton}" Click="CreateReply_Click"/>
+                  <Button Content="Havale / Paraf / Onay" Style="{StaticResource SecondaryButton}" Click="Workflow_Click"/>
+                </WrapPanel>
+              </StackPanel>
+              <DataGrid x:Name="IncomingGrid" AutoGenerateColumns="False" IsReadOnly="True" SelectionMode="Single"
+                        SelectionChanged="IncomingGrid_SelectionChanged" CanUserAddRows="False" RowHeight="38"
+                        HeadersVisibility="Column" GridLinesVisibility="Horizontal" BorderThickness="0" FontSize="12">
+                <DataGrid.Columns>
+                  <DataGridTextColumn Header="Kayıt No" Binding="{Binding RegistrationNumber}" Width="125"/>
+                  <DataGridTextColumn Header="Geliş" Binding="{Binding ReceivedDate, StringFormat={}{0:dd.MM.yyyy}}" Width="82"/>
+                  <DataGridTextColumn Header="Gönderen Kurum" Binding="{Binding SenderInstitutionSnapshot}" Width="*"/>
+                  <DataGridTextColumn Header="Konu" Binding="{Binding Subject}" Width="1.15*"/>
+                  <DataGridTextColumn Header="Durum" Binding="{Binding Status}" Width="115"/>
+                </DataGrid.Columns>
+              </DataGrid>
+            </DockPanel>
+          </Border>
+          <Border Grid.Column="2" Background="White" CornerRadius="10" Padding="17">
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+              <StackPanel>
+                <TextBlock Text="Gelen Evrak Bilgileri" FontSize="17" FontWeight="SemiBold" Foreground="#0F172A"/>
+                <TextBlock Text="Kurum içi kayıt numarası" Style="{StaticResource FieldLabel}"/>
+                <TextBox x:Name="IncomingNumberBox" Style="{StaticResource FieldTextBox}" IsReadOnly="True" Background="#F8FAFC"/>
+                <Grid>
+                  <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                  <StackPanel Grid.Column="0" Margin="0,0,6,0">
+                    <TextBlock Text="Geliş tarihi" Style="{StaticResource FieldLabel}"/>
+                    <DatePicker x:Name="IncomingDatePicker" Padding="6"/>
+                  </StackPanel>
+                  <StackPanel Grid.Column="1" Margin="6,0,0,0">
+                    <TextBlock Text="Gönderen evrak tarihi" Style="{StaticResource FieldLabel}"/>
+                    <DatePicker x:Name="IncomingExternalDatePicker" Padding="6"/>
+                  </StackPanel>
+                </Grid>
+                <TextBlock Text="Gönderen kurum" Style="{StaticResource FieldLabel}"/>
+                <ComboBox x:Name="IncomingInstitutionCombo" Style="{StaticResource FieldComboBox}" DisplayMemberPath="Name" SelectedValuePath="Id"/>
+                <TextBlock Text="Gönderen evrak sayısı" Style="{StaticResource FieldLabel}"/>
+                <TextBox x:Name="IncomingExternalNumberBox" Style="{StaticResource FieldTextBox}"/>
+                <TextBlock Text="Konu" Style="{StaticResource FieldLabel}"/>
+                <TextBox x:Name="IncomingSubjectBox" Style="{StaticResource FieldTextBox}"/>
+                <TextBlock Text="Havale edilen personel" Style="{StaticResource FieldLabel}"/>
+                <ComboBox x:Name="IncomingPersonnelCombo" Style="{StaticResource FieldComboBox}" DisplayMemberPath="Name" SelectedValuePath="Id"/>
+                <TextBlock Text="İşlem durumu" Style="{StaticResource FieldLabel}"/>
+                <ComboBox x:Name="IncomingStatusCombo" Style="{StaticResource FieldComboBox}" IsEnabled="False" ToolTip="Durum, Havale / Paraf / Onay ekranından yönetilir."/>
+                <TextBlock Text="Özet / yapılacak işlem" Style="{StaticResource FieldLabel}"/>
+                <TextBox x:Name="IncomingSummaryBox" Style="{StaticResource FieldTextBox}" Height="76" AcceptsReturn="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" VerticalContentAlignment="Top"/>
+                <TextBlock Text="Notlar" Style="{StaticResource FieldLabel}"/>
+                <TextBox x:Name="IncomingNotesBox" Style="{StaticResource FieldTextBox}" Height="55" AcceptsReturn="True" TextWrapping="Wrap" VerticalContentAlignment="Top"/>
+                <TextBlock Text="Ekli dosyalar" Style="{StaticResource FieldLabel}"/>
+                <ListBox x:Name="IncomingAttachmentsList" Height="76" DisplayMemberPath="FileName" BorderBrush="#CBD5E1"/>
+                <WrapPanel Margin="0,7,0,0">
+                  <Button Content="Dosya Ekle" Style="{StaticResource SecondaryButton}" Click="AddIncomingAttachment_Click"/>
+                  <Button Content="Dosyayı Aç" Style="{StaticResource SecondaryButton}" Click="OpenIncomingAttachment_Click"/>
+                  <Button Content="Eki Kaldır" Style="{StaticResource SecondaryButton}" Click="RemoveIncomingAttachment_Click"/>
+                </WrapPanel>
+                <WrapPanel Margin="0,12,0,4">
+                  <Button Content="Kaydet" Style="{StaticResource PrimaryButton}" Click="SaveIncoming_Click"/>
+                  <Button Content="Yeni / Temizle" Style="{StaticResource SecondaryButton}" Click="NewIncoming_Click"/>
+                  <Button Content="Havale / İşlem Merkezi" Style="{StaticResource SecondaryButton}" Click="Workflow_Click"/>
+                </WrapPanel>
+                <TextBlock x:Name="IncomingStatusMessage" Foreground="#64748B" FontSize="11" TextWrapping="Wrap" Margin="0,5,0,0"/>
+              </StackPanel>
+            </ScrollViewer>
+          </Border>
+        </Grid>
+      </TabItem>
+
+      <TabItem Header="Giden Evrak">
+        <Grid Margin="8,12,8,8">
+          <Grid.ColumnDefinitions><ColumnDefinition Width="1.05*"/><ColumnDefinition Width="14"/><ColumnDefinition Width="1.1*"/></Grid.ColumnDefinitions>
+          <Border Grid.Column="0" Background="White" CornerRadius="10" Padding="14">
+            <DockPanel>
+              <StackPanel DockPanel.Dock="Top">
+                <TextBlock Text="Giden Evrak Kayıtları" FontSize="17" FontWeight="SemiBold" Foreground="#0F172A"/>
+                <TextBox x:Name="OutgoingSearchBox" Style="{StaticResource FieldTextBox}" Margin="0,10,0,8" ToolTip="Kayıt no, muhatap, konu veya cevap bağlantısı ara" TextChanged="OutgoingSearch_TextChanged"/>
+                <Button Content="＋ Yeni Giden Evrak" HorizontalAlignment="Left" Style="{StaticResource PrimaryButton}" Click="NewOutgoing_Click"/>
+              </StackPanel>
+              <DataGrid x:Name="OutgoingGrid" AutoGenerateColumns="False" IsReadOnly="True" SelectionMode="Single"
+                        SelectionChanged="OutgoingGrid_SelectionChanged" CanUserAddRows="False" RowHeight="38"
+                        HeadersVisibility="Column" GridLinesVisibility="Horizontal" BorderThickness="0" FontSize="12">
+                <DataGrid.Columns>
+                  <DataGridTextColumn Header="Kayıt No" Binding="{Binding RegistrationNumber}" Width="125"/>
+                  <DataGridTextColumn Header="Tarih" Binding="{Binding DocumentDate, StringFormat={}{0:dd.MM.yyyy}}" Width="82"/>
+                  <DataGridTextColumn Header="Muhatap" Binding="{Binding RecipientInstitutionSnapshot}" Width="*"/>
+                  <DataGridTextColumn Header="Konu" Binding="{Binding Subject}" Width="1.1*"/>
+                  <DataGridTextColumn Header="Durum" Binding="{Binding Status}" Width="100"/>
+                </DataGrid.Columns>
+              </DataGrid>
+            </DockPanel>
+          </Border>
+          <Border Grid.Column="2" Background="White" CornerRadius="10" Padding="17">
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+              <StackPanel>
+                <TextBlock Text="Giden Evrak Bilgileri" FontSize="17" FontWeight="SemiBold" Foreground="#0F172A"/>
+                <TextBlock Text="Kurum içi kayıt numarası" Style="{StaticResource FieldLabel}"/>
+                <TextBox x:Name="OutgoingNumberBox" Style="{StaticResource FieldTextBox}" IsReadOnly="True" Background="#F8FAFC"/>
+                <TextBlock Text="Belge tarihi" Style="{StaticResource FieldLabel}"/>
+                <DatePicker x:Name="OutgoingDatePicker" Padding="6"/>
+                <TextBlock Text="Muhatap kurum" Style="{StaticResource FieldLabel}"/>
+                <ComboBox x:Name="OutgoingInstitutionCombo" Style="{StaticResource FieldComboBox}" DisplayMemberPath="Name" SelectedValuePath="Id"/>
+                <TextBlock Text="Konu" Style="{StaticResource FieldLabel}"/>
+                <TextBox x:Name="OutgoingSubjectBox" Style="{StaticResource FieldTextBox}"/>
+                <TextBlock Text="Hazırlayan personel" Style="{StaticResource FieldLabel}"/>
+                <ComboBox x:Name="OutgoingPersonnelCombo" Style="{StaticResource FieldComboBox}" DisplayMemberPath="Name" SelectedValuePath="Id"/>
+                <TextBlock Text="İlişkili gelen evrak (cevap yazısı ise)" Style="{StaticResource FieldLabel}"/>
+                <ComboBox x:Name="OutgoingRelationCombo" Style="{StaticResource FieldComboBox}" DisplayMemberPath="LinkDisplay" SelectedValuePath="Id"/>
+                <TextBlock Text="Yazı metni" Style="{StaticResource FieldLabel}"/>
+                <TextBox x:Name="OutgoingContentBox" Style="{StaticResource FieldTextBox}" Height="150" AcceptsReturn="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" VerticalContentAlignment="Top"/>
+                <Grid>
+                  <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                  <StackPanel Grid.Column="0" Margin="0,0,6,0">
+                    <TextBlock Text="Durum" Style="{StaticResource FieldLabel}"/>
+                    <ComboBox x:Name="OutgoingStatusCombo" Style="{StaticResource FieldComboBox}" IsEnabled="False" ToolTip="Durum, Havale / Paraf / Onay ekranından yönetilir."/>
+                  </StackPanel>
+                  <StackPanel Grid.Column="1" Margin="6,0,0,0">
+                    <TextBlock Text="Gönderim yöntemi" Style="{StaticResource FieldLabel}"/>
+                    <ComboBox x:Name="OutgoingShipmentMethodCombo" Style="{StaticResource FieldComboBox}"/>
+                  </StackPanel>
+                </Grid>
+                <Grid>
+                  <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                  <StackPanel Grid.Column="0" Margin="0,0,6,0">
+                    <TextBlock Text="Gönderim tarihi" Style="{StaticResource FieldLabel}"/>
+                    <DatePicker x:Name="OutgoingSentDatePicker" Padding="6"/>
+                  </StackPanel>
+                  <StackPanel Grid.Column="1" Margin="6,0,0,0">
+                    <TextBlock Text="Gönderi / kayıt referansı" Style="{StaticResource FieldLabel}"/>
+                    <TextBox x:Name="OutgoingShipmentReferenceBox" Style="{StaticResource FieldTextBox}"/>
+                  </StackPanel>
+                </Grid>
+                <TextBlock Text="Notlar" Style="{StaticResource FieldLabel}"/>
+                <TextBox x:Name="OutgoingNotesBox" Style="{StaticResource FieldTextBox}" Height="50" AcceptsReturn="True" TextWrapping="Wrap" VerticalContentAlignment="Top"/>
+                <TextBlock Text="Ekli dosyalar" Style="{StaticResource FieldLabel}"/>
+                <ListBox x:Name="OutgoingAttachmentsList" Height="70" DisplayMemberPath="FileName" BorderBrush="#CBD5E1"/>
+                <WrapPanel Margin="0,7,0,0">
+                  <Button Content="Dosya Ekle" Style="{StaticResource SecondaryButton}" Click="AddOutgoingAttachment_Click"/>
+                  <Button Content="Dosyayı Aç" Style="{StaticResource SecondaryButton}" Click="OpenOutgoingAttachment_Click"/>
+                  <Button Content="Eki Kaldır" Style="{StaticResource SecondaryButton}" Click="RemoveOutgoingAttachment_Click"/>
+                </WrapPanel>
+                <WrapPanel Margin="0,12,0,4">
+                  <Button Content="Kaydet" Style="{StaticResource PrimaryButton}" Click="SaveOutgoing_Click"/>
+                  <Button Content="Yeni / Temizle" Style="{StaticResource SecondaryButton}" Click="NewOutgoing_Click"/>
+                  <Button Content="İş Akışını Aç" Style="{StaticResource SecondaryButton}" Click="Workflow_Click"/>
+                </WrapPanel>
+                <TextBlock x:Name="OutgoingStatusMessage" Foreground="#64748B" FontSize="11" TextWrapping="Wrap" Margin="0,5,0,0"/>
+              </StackPanel>
+            </ScrollViewer>
+          </Border>
+        </Grid>
+      </TabItem>
+    </TabControl>
+    <Border Grid.Row="2" Background="#E2E8F0" CornerRadius="6" Padding="9" Margin="0,10,0,0">
+      <TextBlock Text="Kayıtlar yerel SQLite veritabanında saklanır. İş akışı kayıtları e-imza değildir; gerçek kurum kullanımı öncesinde yetkilendirme ve Windows testleri tamamlanmalıdır." Foreground="#475569" FontSize="11" TextWrapping="Wrap"/>
+    </Border>
+  </Grid>
+</Window>
