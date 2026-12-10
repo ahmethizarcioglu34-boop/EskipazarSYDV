@@ -1,1 +1,50 @@
 
+name: Eskipazar SYDV Windows Build
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: Kaynak kodu indir
+        uses: actions/checkout@v7
+
+      - name: .NET 10 SDK kur
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: .NET bilgisini göster
+        run: dotnet --info
+
+      - name: Paketleri geri yükle
+        run: dotnet restore .\EskipazarWpfStarter.csproj
+
+      - name: Projeyi derle
+        run: dotnet build .\EskipazarWpfStarter.csproj -c Release --no-restore
+
+      - name: Windows uygulamasını yayımla
+        run: >
+          dotnet publish .\EskipazarWpfStarter.csproj
+          -c Release
+          -r win-x64
+          --self-contained true
+          -p:PublishSingleFile=true
+          -p:IncludeNativeLibrariesForSelfExtract=true
+          -o .\artifacts\win-x64
+
+      - name: Windows paketini yükle
+        uses: actions/upload-artifact@v7
+        with:
+          name: EskipazarSYDV-Windows-x64
+          path: artifacts/win-x64/
+          if-no-files-found: error
+          retention-days: 14
